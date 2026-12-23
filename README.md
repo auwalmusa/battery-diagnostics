@@ -1,12 +1,14 @@
 <a href="docs/cell-1.pdf"><img src="assets/battery-diagnostics.png" width="100%" alt="Battery Diagnostics by Auwal Musa, PhD. Did Cell 1 really fall to 0.649 V? Open the five-page field investigation."></a>
 
+*Cover illustration only. System 14 uses prismatic cells.*
+
 [**Read the five-page report**](docs/cell-1.pdf) · [Test plan](docs/investigation.md) · [Run the analysis](#quick-start) · [Field data](examples/README.md)
 
 ## The voltages don’t add up
 
 At 03:01:15 on 13 August 2018, the battery management system logged **0.649 V** for Cell 1. The other seven cells were close to **3.34 V**. If one cell had fallen that far, why was the pack still reading **26.680 V**?
 
-I compared the pack voltage with the sum of all eight cell readings every five seconds. When Cell 1 first reached its minimum, the readings differed by **2.676 V**. During the first four hours, the median absolute difference was just **0.001 V**.
+I compared the pack voltage with the sum of all eight cell readings every five seconds. When Cell 1 first reached its minimum, the pack read 26.680 V and the cells added up to 24.004 V, a difference of **2.676 V**. During the first four hours, the median absolute difference was just **0.001 V**.
 
 ![System 14 over 24 hours. Cell 1 falls in two stages while its peers stay near 3.34 V. At the first minimum, the pack reads 26.680 V and the eight cells sum to 24.004 V.](assets/system14.png)
 
@@ -62,3 +64,7 @@ This investigation examines voltage consistency in one field record from the [Ba
 
 - Schaeffer et al. (2024). [Lithium-ion battery field data, 28 LFP battery systems](https://doi.org/10.5281/zenodo.13715694). Zenodo. [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). [Attribution and changes](examples/README.md#attribution-and-terms).
 - Schaeffer et al. (2024). [Gaussian process-based online health monitoring and fault analysis of lithium-ion battery systems from field data](https://doi.org/10.1016/j.xcrp.2024.102258). *Cell Reports Physical Science*, 5, 102258. See Table 2 and Figure S23.
+
+## Licence
+
+The Python code is available under the [MIT License](LICENSE). The field data extract remains under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), as described in the [attribution and terms](examples/README.md#attribution-and-terms). The DM Sans fonts use the [SIL Open Font License](assets/fonts/OFL.txt).

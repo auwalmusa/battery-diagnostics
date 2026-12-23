@@ -1,0 +1,15 @@
+{
+  "samples": 17281,
+  "baseline_samples": 2880,
+  "baseline_median_abs_residual_mV": 1.0,
+  "first_minimum": {
+    "timestamp": "2018-08-13 03:01:15",
+    "current_A": 0.0167287960648537,
+    "cell_1_mV": 649,
+    "peer_median_mV": 3335,
+    "pack_mV": 26680,
+    "cell_sum_mV": 24004,
+    "residual_mV": 2676,
+    "implied_cell_1_mV": 3325
+  }
+}

@@ -1,23 +1,20 @@
-<p>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg">
-    <img src="assets/header-light.svg" width="880" alt="Battery Diagnostics. Investigating cell and pack voltage discrepancies in lithium-ion batteries. Auwal Musa, PhD.">
-  </picture>
+<p align="center">
+  <img src="assets/battery-diagnostics.png" width="100%" alt="Battery Diagnostics. How batteries age and why they fail.">
 </p>
 
-[![Case study PDF](https://img.shields.io/badge/Case_study-PDF-b33f19.svg)](docs/cell-1.pdf) [![Python 3.12](https://img.shields.io/badge/Python-3.12-1663ac.svg)](#quick-start) [![Zenodo data](https://img.shields.io/badge/Zenodo-13715694-16766e.svg)](https://doi.org/10.5281/zenodo.13715694) [![Validation plan](https://img.shields.io/badge/Validation-test_plan-42546a.svg)](docs/investigation.md#proposed-laboratory-checks)
+**Auwal Musa, PhD** · [Case study (PDF)](docs/cell-1.pdf) · [Investigation and test plan](docs/investigation.md) · [Run the analysis](#quick-start)
 
----
+## Did Cell 1 really fall to 0.649 V?
 
-**Did Cell 1 really fall to 0.649 V?** In a returned lithium iron phosphate battery, seven cells stayed close to 3.34 V while one voltage reading fell sharply. At the first minimum, the pack read **26.680 V** and the eight cells added up to **24.004 V**. Where did the **2.676 V** difference come from?
+Seven cells in a returned lithium iron phosphate battery stayed near 3.34 V. The eighth, Cell 1, recorded **0.649 V**. If that drop occurred at the terminals, what would we expect to see in the pack voltage?
+
+At the first minimum, the pack read **26.680 V**. The eight cell readings added up to **24.004 V**. The **2.676 V gap** makes an independent voltage check the first priority.
 
 <p align="center">
-  <img src="assets/system14.png" width="800" alt="Top chart shows Cell 1 falling to 0.649 V as the other seven cells stay near 3.34 V. Below, the sum of eight cell readings separates from the pack reading by 2.676 V at the marked time.">
+  <img src="assets/system14.png" width="100%" alt="The orange circle marks Cell 1 at 0.649 V and the teal square marks its peers’ median of 3.335 V. At the same time, the cell sum is 2.676 V below the pack reading.">
 </p>
 
-The two plots share a time axis. The upper plot identifies the unusual channel. The lower plot tests whether the pack reading supports that voltage drop. The disagreement makes an independent voltage check the first priority before assigning a physical cause.
-
-[Read the three-page case study](docs/cell-1.pdf) · [Examine the hypotheses](docs/investigation.md) · [Inspect the reference result](examples/expected.json)
+*System 14, 12 to 13 August 2018. The markers show the first minimum of Cell 1. The peer median uses cells 2 to 8. [Data and attribution](examples/README.md).*
 
 ## Quick start
 
@@ -44,11 +41,11 @@ System 14, 13 August 2018 at 03:01:15 in the source log. Pack current was 0.017 
 | **Pack minus cell sum** | **+2.676 V** | Signed voltage difference |
 | Implied Cell 1 | 3.325 V | Pack minus cells 2 to 8 |
 
-The median absolute difference during the first four hours was **0.001 V**. The implied 3.325 V depends on the pack and seven peer channels being accurate, time-aligned and measured across compatible points. Only an independent measurement can resolve the conflict.
+The median absolute difference during the first four hours was **0.001 V**. The implied 3.325 V depends on the pack and seven peer channels being accurate, time-aligned and measured across compatible points. The next step is to compare the recorded voltages with independent measurements at the terminals.
 
 ## Reproduce the figure and tests
 
-The figure requires Matplotlib. The tests run without it.
+The figure uses Matplotlib and the bundled [DM Sans fonts](assets/fonts/OFL.txt). The tests run with the Python standard library.
 
 ```shell
 python -m unittest discover -s tests -v

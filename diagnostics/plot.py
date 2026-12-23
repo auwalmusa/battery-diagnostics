@@ -1,59 +1,72 @@
-"""Render both comparisons on the same time axis from the checked rows."""
+"""Plot the measured channels and label them at the first Cell 1 minimum."""
 
 from datetime import datetime
+from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
+from matplotlib import font_manager
 import matplotlib.pyplot as plt
 
-INK = "#102a45"
-MUTED = "#466078"
-BLUE = "#1064be"
-ORANGE = "#bc4818"
+NAVY = "#04206F"
+SLATE = "#405776"
+TEAL = "#007768"
+ORANGE = "#C44C12"
+FONT_DIR = Path(__file__).resolve().parents[1] / "assets" / "fonts"
 
 
 def render(rows, target):
-    start = datetime.fromisoformat(rows[0]["timestamp"])
-    hours = [(datetime.fromisoformat(r["timestamp"]) - start).total_seconds() / 3600
-             for r in rows]
-    i = min(range(len(rows)), key=lambda n: rows[n]["cell_1_mV"])
+    """Plot the original five-second readings with a shared time axis."""
+    for font in FONT_DIR.glob("*.ttf"):
+        font_manager.fontManager.addfont(font)
+    with plt.rc_context({"font.family": "DM Sans", "path.simplify": False}):
+        _draw(rows, target)
+
+
+def _draw(rows, target):
+    dates = [datetime.fromisoformat(r["timestamp"]) for r in rows]
+    hours = [(stamp - dates[0]).total_seconds() / 3600 for stamp in dates]
+    i = min(range(len(rows)), key=lambda j: rows[j]["cell_1_mV"])
     event = rows[i]
-    x = hours[i]
-    fig, axes = plt.subplots(2, 1, figsize=(10.8, 5.9), sharex=True)
-    fig.subplots_adjust(left=.074, right=.96, top=.885, bottom=.164, hspace=.545)
+    fig, axes = plt.subplots(2, 1, figsize=(11, 6.65), sharex=True)
+    fig.subplots_adjust(left=.075, right=.775, top=.879, bottom=.155, hspace=.50)
     settings = [
-        ("cell_1_mV", "peer_median_mV", "Cell 1", "Median of cells 2 to 8",
-         [0, 1, 2, 3], (-.1, 3.8)),
-        ("cell_sum_mV", "pack_mV", "Sum of eight cells", "Pack voltage",
-         [24, 25, 26, 27], (23.66, 27.24)),
+        ("Cell voltages", "cell_1_mV", "peer_median_mV", "Cell 1", "Peer median",
+         [0, 1, 2, 3], (0, 3.8)),
+        ("Pack and cell sum", "cell_sum_mV", "pack_mV", "Cell sum", "Pack",
+         [24, 25, 26, 27], (23.55, 27.22)),
     ]
-    for ax, (a, b, label, reference, ticks, limits) in zip(axes, settings):
+    for ax, (title, a, b, label, reference, ticks, limits) in zip(axes, settings):
         ax.set_axisbelow(True)
-        ax.grid(axis="y", color="#dfe8f0", linewidth=.85)
+        ax.grid(axis="y", color="#D2DCEC", linewidth=.85)
         ax.set(xlim=(0, 24), ylim=limits, yticks=ticks)
-        ax.set_ylabel("V", rotation=0, labelpad=14, color=MUTED, fontsize=12)
+        ax.set_ylabel("V", rotation=0, labelpad=13, color=SLATE, fontsize=13)
         ax.spines[:].set_visible(False)
-        ax.tick_params(length=0, colors=MUTED, labelsize=11, pad=7)
-        ax.axvline(x, color="#8397ad", linewidth=1, linestyle=(0, (3, 3)))
-        for key, name, col in [(a, label, ORANGE), (b, reference, BLUE)]:
-            ax.plot(hours, [r[key] / 1000 for r in rows], color=col, label=name, lw=1.8)
-            ax.scatter(x, event[key] / 1000, s=56, color=col, edgecolor="white", zorder=4)
-        ax.legend(loc="lower left", bbox_to_anchor=(-.01, 1.015), ncol=2,
-                  frameon=False, fontsize=12, borderaxespad=0, labelcolor=INK)
-    axes[0].annotate(f'{event["cell_1_mV"]/1000:.3f} V',
-                     xy=(x, event["cell_1_mV"]/1000), xytext=(x+1.5, 1.65),
-                     color=ORANGE, fontsize=14, weight="bold",
-                     arrowprops=dict(arrowstyle="-", color=ORANGE, shrinkB=6))
-    lo, hi = event["cell_sum_mV"]/1000, event["pack_mV"]/1000
-    axes[1].annotate("", (x+.45, hi), (x+.45, lo),
-                     arrowprops=dict(arrowstyle="|-|", color=INK, lw=1.25))
-    axes[1].text(x+.8, (lo+hi)/2, f'{hi-lo:.3f} V gap', va="center", color=INK,
-                 weight="bold", fontsize=14)
+        ax.spines["bottom"].set_visible(True)
+        ax.spines["bottom"].set_color("#C3CEE1")
+        ax.tick_params(length=0, colors=SLATE, labelsize=13, pad=8)
+        ax.text(0, 1.10, title, color=NAVY, weight="bold", size=17,
+                transform=ax.transAxes)
+        ax.axvline(hours[i], color=SLATE, lw=1, linestyle=(0, (3, 3)))
+        ax.text(hours[i], 1.10, dates[i].strftime("%H:%M:%S"), color=NAVY,
+                size=13, ha="center", weight="bold", transform=ax.get_xaxis_transform())
+        ax.text(1.047, 1.10, "At the marker", color=SLATE, size=13,
+                transform=ax.transAxes)
+        for key, name, colour, shape in [(a, label, ORANGE, "o"),
+                                         (b, reference, TEAL, "s")]:
+            value = event[key] / 1000
+            ax.plot(hours, [r[key] / 1000 for r in rows], color=colour, lw=1.8)
+            ax.scatter(hours[i], value, s=80, marker=shape, color=colour,
+                       edgecolor="white", zorder=4)
+            for string, offset, size in [(name, 6, 14), (f"{value:.3f} V", -13, 17)]:
+                ax.annotate(string, (1.047, value), xycoords=ax.get_yaxis_transform(),
+                            xytext=(0, offset), textcoords="offset points", va="center",
+                            annotation_clip=False, color=colour, weight="bold", size=size)
     axes[1].set_xticks([0, 6, 12, 18, 24],
                        ["12:00", "18:00", "00:00", "06:00", "12:00"])
-    fig.text(.074, .038, "12 Aug 2018", fontsize=11, color=MUTED)
-    fig.text(.515, .038, "System 14   /   Logged time   /   5 s intervals",
-             ha="center", fontsize=11, color=MUTED)
-    fig.text(.96, .038, "13 Aug 2018", ha="right", fontsize=11, color=MUTED)
+    fig.text(.075, .042, "12 Aug 2018", fontsize=12, color=SLATE)
+    fig.text(.425, .042, "Logged time, 5 s intervals", ha="center", size=12, color=SLATE)
+    fig.text(.775, .042, "13 Aug 2018", ha="right", fontsize=12, color=SLATE)
     fig.savefig(target, dpi=160, facecolor="white")
     plt.close(fig)

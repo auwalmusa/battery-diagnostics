@@ -48,6 +48,12 @@ python -m diagnostics --plot
 
 The [plotting code](diagnostics/plot.py) writes `outputs/system14.png` using Matplotlib and the bundled [DM Sans fonts](assets/fonts/OFL.txt). To repeat the calculation with the original CSV, follow the [Zenodo instructions](examples/README.md#rebuild-from-zenodo).
 
+### Verification and releases
+
+[GitHub Actions](https://github.com/auwalmusa/battery-diagnostics/actions/workflows/verify.yml) runs the [voltage tests](tests/test_voltage.py) and compares the regenerated summary with the published JSON. These checks verify the calculation. Independent measurements are still needed to establish the cause.
+
+For reproducible comparisons, record the commit and the data source. Before tagging a release, check the tests, figure, five-page report and expected result against the same extract. Document any change in the time window, units or interpretation.
+
 ## Data and study
 
 Auwal Musa, PhD · Battery Diagnostics · Field investigation 01
